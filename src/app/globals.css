@@ -2500,3 +2500,64 @@ html[data-site-theme="pascoa"] .site-footer { background-image: linear-gradient(
   overflow-x: clip !important;
   overflow-y: visible !important;
 }
+
+
+/* Cabeçalho das configurações: reserva espaço para o hambúrguer em todo o breakpoint mobile/tablet. */
+@media (max-width: 1300px) {
+  .divertin-settings-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "brand brand" "back logout";
+    grid-template-rows: 3.25rem auto;
+    min-height: 0;
+    gap: .5rem;
+    padding: .7rem 1rem .8rem;
+  }
+
+  .divertin-settings-back { grid-area: back; }
+  .divertin-settings-brand-link { grid-area: brand; }
+  .divertin-settings-logout { grid-area: logout; }
+
+  .divertin-settings-brand-link {
+    justify-self: center;
+    align-self: center;
+    width: max-content;
+    max-width: calc(100% - 3.5rem);
+  }
+
+  .divertin-settings-brand-logo {
+    width: clamp(7rem, 15vw, 9.5rem);
+    max-height: 2.9rem;
+  }
+
+  .divertin-settings-back {
+    justify-self: start;
+    align-self: center;
+  }
+
+  .divertin-settings-logout {
+    justify-self: end;
+    align-self: center;
+  }
+}
+
+@media (max-width: 620px) {
+  .divertin-settings-header {
+    gap: .5rem;
+    padding: .7rem .75rem .8rem;
+  }
+
+  .divertin-settings-brand-logo {
+    width: clamp(6.25rem, 29vw, 8rem);
+    max-height: 2.9rem;
+  }
+
+  .divertin-settings-back {
+    padding: .58rem .65rem;
+    font-size: .69rem;
+  }
+
+  .divertin-settings-logout {
+    padding: .56rem .68rem;
+    font-size: .68rem;
+  }
+}

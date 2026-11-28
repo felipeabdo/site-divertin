@@ -23,6 +23,8 @@ interface NavLink {
 
 interface NavBarProps {
   links?: NavLink[];
+  /** Exibe apenas o menu hambúrguer, para páginas com cabeçalho próprio. */
+  mobileOnly?: boolean;
 }
 
 const defaultLinks: NavLink[] = [
@@ -364,7 +366,7 @@ function DesktopMenu({ links, pathname, className = '', style }: DesktopMenuProp
 
 
 
-export default function NavBar({ links = defaultLinks }: NavBarProps) {
+export default function NavBar({ links = defaultLinks, mobileOnly = false }: NavBarProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   
@@ -492,7 +494,7 @@ export default function NavBar({ links = defaultLinks }: NavBarProps) {
         }
       `}</style>
 
-      <div className="fixed top-6 right-6 min-[1301px]:hidden w-12 h-12 flex items-center justify-center z-50">
+      <div className={`fixed ${mobileOnly ? 'top-3 right-3' : 'top-6 right-6'} min-[1301px]:hidden w-12 h-12 flex items-center justify-center z-50`}>
         <button
           onClick={toggleMenu}
           className="w-full h-full focus:outline-none"
@@ -632,19 +634,21 @@ export default function NavBar({ links = defaultLinks }: NavBarProps) {
       `}</style>
 
       
-      <DesktopMenu
-        links={links}
-        pathname={pathname}
-        className="hidden min-[1301px]:flex min-[1301px]:flex-row min-[1301px]:items-center min-[1301px]:gap-8 min-[1301px]:rounded-full min-[1301px]:border min-[1301px]:border-[#F1E7EF] min-[1301px]:bg-white min-[1301px]:px-7 min-[1301px]:py-3 min-[1301px]:font-extrabold min-[1301px]:text-[15px] min-[1301px]:tracking-[0.08em] min-[1301px]:shadow-[0_10px_28px_rgba(53,36,58,.14)] text-[#5A4259]"
-        style={{
-          opacity: scrolled ? 0 : 1,
-          visibility: scrolled ? 'hidden' : 'visible',
-          transition: `opacity 200ms ease, visibility 0s linear ${scrolled ? '200ms' : '0s'}`,
-        }}
-      />
+      {!mobileOnly && (
+        <DesktopMenu
+          links={links}
+          pathname={pathname}
+          className="hidden min-[1301px]:flex min-[1301px]:flex-row min-[1301px]:items-center min-[1301px]:gap-8 min-[1301px]:rounded-full min-[1301px]:border min-[1301px]:border-[#F1E7EF] min-[1301px]:bg-white min-[1301px]:px-7 min-[1301px]:py-3 min-[1301px]:font-extrabold min-[1301px]:text-[15px] min-[1301px]:tracking-[0.08em] min-[1301px]:shadow-[0_10px_28px_rgba(53,36,58,.14)] text-[#5A4259]"
+          style={{
+            opacity: scrolled ? 0 : 1,
+            visibility: scrolled ? 'hidden' : 'visible',
+            transition: `opacity 200ms ease, visibility 0s linear ${scrolled ? '200ms' : '0s'}`,
+          }}
+        />
+      )}
 
       
-      {mounted && scrolled &&
+      {!mobileOnly && mounted && scrolled &&
         createPortal(
           <div
             aria-hidden={!scrolled}
@@ -801,7 +805,7 @@ export default function NavBar({ links = defaultLinks }: NavBarProps) {
         </div>
       </nav>
 
-      <AccountAction variant="desktop" />
+      {!mobileOnly && <AccountAction variant="desktop" />}
     </div>
   );
 }
