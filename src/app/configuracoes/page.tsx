@@ -6,7 +6,7 @@ import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth/SiteExperienceProvider';
 import { useSiteTheme } from '@/components/auth/SiteExperienceProvider';
-import type { PublicUser, SiteTheme, UserRole } from '@/lib/auth';
+import type { PublicUser, ScrollbarMode, SiteSettings, SiteTheme, UserRole } from '@/lib/auth';
 
 type Feedback = { tone: 'success' | 'error'; message: string } | null;
 
@@ -29,6 +29,7 @@ export default function SettingsPage() {
   const [themeDraft, setThemeDraft] = useState<SiteTheme | null>(null);
   const theme: SiteTheme = themeDraft ?? settings.theme;
   const [themeBusy, setThemeBusy] = useState(false);
+  const [scrollbarBusy, setScrollbarBusy] = useState(false);
   const [users, setUsers] = useState<PublicUser[]>([]);
   const [usersBusy, setUsersBusy] = useState(false);
   const [newName, setNewName] = useState('');
@@ -85,7 +86,7 @@ export default function SettingsPage() {
     setThemeBusy(true);
     setFeedback(null);
     try {
-      const data = await apiRequest<{ settings: { theme: SiteTheme; announcement: { enabled: boolean; title: string; message: string } } }>(
+      const data = await apiRequest<{ settings: SiteSettings }>(
         '/api/site-settings',
         { method: 'PUT', body: JSON.stringify({ theme: nextTheme }) },
       );
@@ -106,6 +107,31 @@ export default function SettingsPage() {
   function chooseTheme(nextTheme: SiteTheme) {
     setThemeDraft(nextTheme);
     void saveTheme(nextTheme);
+  }
+
+  async function saveScrollbar(nextMode: ScrollbarMode) {
+    const previousSettings = settings;
+    updateSettings({ ...settings, scrollbar: nextMode });
+    setScrollbarBusy(true);
+    setFeedback(null);
+    try {
+      const data = await apiRequest<{ settings: SiteSettings }>(
+        '/api/site-settings',
+        { method: 'PUT', body: JSON.stringify({ scrollbar: nextMode }) },
+      );
+      updateSettings(data.settings);
+      setFeedback({
+        tone: 'success',
+        message: nextMode === 'colorida'
+          ? 'Barra de rolagem colorida ativada para todos os visitantes e páginas.'
+          : 'Barra de rolagem padrão restaurada para todos os visitantes.',
+      });
+    } catch (error) {
+      updateSettings(previousSettings);
+      setFeedback({ tone: 'error', message: error instanceof Error ? error.message : 'Não foi possível salvar a barra de rolagem.' });
+    } finally {
+      setScrollbarBusy(false);
+    }
   }
 
   async function createAccount(event: FormEvent<HTMLFormElement>) {
@@ -202,31 +228,50 @@ export default function SettingsPage() {
               <div className="divertin-settings-section-heading"><span className="divertin-settings-icon">✦</span><div><h2>Temas do site</h2><p>Escolha a decoração visual que será exibida para todos os visitantes.</p></div></div>
               <div className="divertin-theme-options">
                 <label className={`divertin-theme-option ${theme === 'padrao' ? 'is-selected' : ''}`}>
-                  <input type="radio" name="site-theme" value="padrao" checked={theme === 'padrao'} disabled={themeBusy} onChange={() => chooseTheme('padrao')} />
+                  <input type="radio" name="site-theme" value="padrao" checked={theme === 'padrao'} disabled={themeBusy || scrollbarBusy} onChange={() => chooseTheme('padrao')} />
                   <span className="divertin-theme-preview divertin-theme-preview--default"><i /><i /><i /></span>
                   <span className="divertin-theme-option-copy"><strong>Tema padrão</strong><small>Visual original da Divertin</small></span>
                   {theme === 'padrao' && <span className="divertin-theme-selected">Selecionado</span>}
                 </label>
                 <label className={`divertin-theme-option ${theme === 'natal' ? 'is-selected' : ''}`}>
-                  <input type="radio" name="site-theme" value="natal" checked={theme === 'natal'} disabled={themeBusy} onChange={() => chooseTheme('natal')} />
+                  <input type="radio" name="site-theme" value="natal" checked={theme === 'natal'} disabled={themeBusy || scrollbarBusy} onChange={() => chooseTheme('natal')} />
                   <span className="divertin-theme-preview divertin-theme-preview--christmas"><i>✦</i><i>❄</i><i>✧</i></span>
                   <span className="divertin-theme-option-copy"><strong>Natal</strong><small>Verde pinheiro, vermelho e dourado, com neve delicada</small></span>
                   {theme === 'natal' && <span className="divertin-theme-selected">Selecionado</span>}
                 </label>
                 <label className={`divertin-theme-option ${theme === 'carnaval' ? 'is-selected' : ''}`}>
-                  <input type="radio" name="site-theme" value="carnaval" checked={theme === 'carnaval'} disabled={themeBusy} onChange={() => chooseTheme('carnaval')} />
+                  <input type="radio" name="site-theme" value="carnaval" checked={theme === 'carnaval'} disabled={themeBusy || scrollbarBusy} onChange={() => chooseTheme('carnaval')} />
                   <span className="divertin-theme-preview divertin-theme-preview--carnival"><i>🎭</i><i>🎊</i><i>🎺</i></span>
                   <span className="divertin-theme-option-copy"><strong>Carnaval</strong><small>Fotografias reais, referências à bateria e confetes acionados nas seções</small></span>
                   {theme === 'carnaval' && <span className="divertin-theme-selected">Selecionado</span>}
                 </label>
                 <label className={`divertin-theme-option ${theme === 'pascoa' ? 'is-selected' : ''}`}>
-                  <input type="radio" name="site-theme" value="pascoa" checked={theme === 'pascoa'} disabled={themeBusy} onChange={() => chooseTheme('pascoa')} />
+                  <input type="radio" name="site-theme" value="pascoa" checked={theme === 'pascoa'} disabled={themeBusy || scrollbarBusy} onChange={() => chooseTheme('pascoa')} />
                   <span className="divertin-theme-preview divertin-theme-preview--easter"><i>🐰</i><i>🥚</i><i>🍫</i></span>
                   <span className="divertin-theme-option-copy"><strong>Páscoa</strong><small>Fotografias reais, símbolos de renovação e caça aos ovos pelas seções</small></span>
                   {theme === 'pascoa' && <span className="divertin-theme-selected">Selecionado</span>}
                 </label>
               </div>
               <div className="divertin-theme-coming">Ao selecionar uma opção, o tema é salvo e aplicado automaticamente para todos os visitantes.</div>
+            </section>
+
+            <section className="divertin-settings-card">
+              <div className="divertin-settings-section-heading"><span className="divertin-settings-icon">↕</span><div><h2>Barra de rolagem</h2><p>Escolha como a rolagem será exibida em todo o site.</p></div></div>
+              <div className="divertin-theme-options">
+                <label className={`divertin-theme-option ${settings.scrollbar === 'padrao' ? 'is-selected' : ''}`}>
+                  <input type="radio" name="site-scrollbar" value="padrao" checked={settings.scrollbar === 'padrao'} disabled={scrollbarBusy || themeBusy} onChange={() => void saveScrollbar('padrao')} />
+                  <span className="divertin-scrollbar-preview divertin-scrollbar-preview--native" aria-hidden="true"><i /></span>
+                  <span className="divertin-theme-option-copy"><strong>Barra padrão</strong><small>Sem personalização, seguindo a aparência do navegador.</small></span>
+                  {settings.scrollbar === 'padrao' && <span className="divertin-theme-selected">Selecionada</span>}
+                </label>
+                <label className={`divertin-theme-option ${settings.scrollbar === 'colorida' ? 'is-selected' : ''}`}>
+                  <input type="radio" name="site-scrollbar" value="colorida" checked={settings.scrollbar === 'colorida'} disabled={scrollbarBusy || themeBusy} onChange={() => void saveScrollbar('colorida')} />
+                  <span className="divertin-scrollbar-preview divertin-scrollbar-preview--colorida" aria-hidden="true"><i /><b /><b /><b /></span>
+                  <span className="divertin-theme-option-copy"><strong>Colorida e animada</strong><small>A alça usa uma cor sólida da paleta e muda suavemente ao passar de uma seção para outra.</small></span>
+                  {settings.scrollbar === 'colorida' && <span className="divertin-theme-selected">Selecionada</span>}
+                </label>
+              </div>
+              <div className="divertin-theme-coming">A escolha é aplicada globalmente, em todas as páginas e para todos os visitantes. Em cada seção, a barra mantém uma única cor.</div>
             </section>
 
             <section className="divertin-settings-card">

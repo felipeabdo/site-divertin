@@ -5,6 +5,7 @@ import DeferredScreenSaver from "@/components/DeferredScreenSaver";
 import OfflineExperience from "@/components/offline/OfflineExperience";
 import ScrollRevealController from "@/components/ScrollRevealController";
 import SiteExperienceProvider from "@/components/auth/SiteExperienceProvider";
+import PaletteScrollbarController from "@/components/PaletteScrollbarController";
 import { getSiteSettings, type SiteSettings } from "@/lib/auth";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default async function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   let initialSettings: SiteSettings = {
     theme: "padrao",
+    scrollbar: "padrao",
     announcement: { enabled: false, title: "", message: "" },
   };
   try {
@@ -45,10 +47,11 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="pt-BR" data-site-theme={initialSettings.theme}>
+    <html lang="pt-BR" data-site-theme={initialSettings.theme} data-scrollbar={initialSettings.scrollbar}>
       <body className="flex min-h-full flex-col">
         
       <SiteExperienceProvider initialSettings={initialSettings}>
+      <PaletteScrollbarController />
       <OfflineExperience>
         <DeferredScreenSaver
           sources={[

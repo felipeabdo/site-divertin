@@ -12,8 +12,10 @@ export type PublicUser = {
 };
 type StoredUser = PublicUser & { passwordHash: string; updatedAt: string };
 export type SiteTheme = 'padrao' | 'natal' | 'carnaval' | 'pascoa';
+export type ScrollbarMode = 'padrao' | 'colorida';
 export type SiteSettings = {
   theme: SiteTheme;
+  scrollbar: ScrollbarMode;
   announcement: { enabled: boolean; title: string; message: string };
 };
 
@@ -24,6 +26,7 @@ const SETTINGS_KEY = 'divertin:site:settings:v1';
 const DEFAULT_ADMIN_EMAIL = 'jehdelcorso@gmail.com';
 const DEFAULT_SETTINGS: SiteSettings = {
   theme: 'padrao',
+  scrollbar: 'padrao',
   announcement: { enabled: false, title: '', message: '' },
 };
 
@@ -253,6 +256,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 
   return {
     theme: saved.theme === 'natal' || saved.theme === 'carnaval' || saved.theme === 'pascoa' ? saved.theme : 'padrao',
+    scrollbar: saved.scrollbar === 'colorida' ? 'colorida' : 'padrao',
     announcement: {
       enabled: Boolean(saved.announcement?.enabled),
       title: String(saved.announcement?.title || '').slice(0, 90),

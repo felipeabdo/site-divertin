@@ -22,6 +22,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const defaultSettings: SiteSettings = {
   theme: 'padrao',
+  scrollbar: 'padrao',
   announcement: { enabled: false, title: '', message: '' },
 };
 

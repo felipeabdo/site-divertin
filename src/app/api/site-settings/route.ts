@@ -20,13 +20,14 @@ export async function PUT(request: NextRequest) {
     const body = await request.json() as Partial<SiteSettings>;
     const previous = await getSiteSettings();
     const theme = body.theme === 'padrao' || body.theme === 'natal' || body.theme === 'carnaval' || body.theme === 'pascoa' ? body.theme : previous.theme;
+    const scrollbar = body.scrollbar === 'colorida' || body.scrollbar === 'padrao' ? body.scrollbar : previous.scrollbar;
     const announcement = body.announcement ? {
       enabled: Boolean(body.announcement.enabled),
       title: String(body.announcement.title || '').trim().slice(0, 90),
       message: String(body.announcement.message || '').trim().slice(0, 300),
     } : previous.announcement;
     if (announcement.enabled && (!announcement.title || !announcement.message)) throw new AuthError('Preencha o título e a mensagem do aviso do site.');
-    const settings: SiteSettings = { theme, announcement };
+    const settings: SiteSettings = { theme, scrollbar, announcement };
     await saveSiteSettings(settings);
     return NextResponse.json({ settings });
   } catch (error) {
