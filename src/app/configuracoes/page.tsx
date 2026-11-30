@@ -188,7 +188,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <NavBar mobileOnly />
+      <NavBar mobileOnly onMobileLogout={handleLogout} />
       <main className="divertin-settings-page">
         <header className="divertin-settings-header">
           <Link href="/" className="divertin-settings-back">Voltar ao site</Link>

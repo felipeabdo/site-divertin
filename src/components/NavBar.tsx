@@ -25,6 +25,8 @@ interface NavBarProps {
   links?: NavLink[];
   /** Exibe apenas o menu hambúrguer, para páginas com cabeçalho próprio. */
   mobileOnly?: boolean;
+  /** Ação adicional exibida ao final do menu mobile, quando fornecida pela página. */
+  onMobileLogout?: () => void;
 }
 
 const defaultLinks: NavLink[] = [
@@ -366,7 +368,7 @@ function DesktopMenu({ links, pathname, className = '', style }: DesktopMenuProp
 
 
 
-export default function NavBar({ links = defaultLinks, mobileOnly = false }: NavBarProps) {
+export default function NavBar({ links = defaultLinks, mobileOnly = false, onMobileLogout }: NavBarProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   
@@ -800,6 +802,76 @@ export default function NavBar({ links = defaultLinks, mobileOnly = false }: Nav
             >
               <AccountAction variant="mobile" />
             </li>
+
+            {onMobileLogout && (
+              <li key="mob-logout">
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMenu();
+                    void onMobileLogout();
+                  }}
+                  className="flex w-full items-center rounded-full transition-[transform,filter,opacity] duration-150 active:scale-[0.98] hover:brightness-[0.98]"
+                  style={{
+                    height: 'var(--pill-h)',
+                    backgroundColor: '#fce8e8',
+                    paddingLeft: 'calc(var(--pill-h) * 0.22)',
+                    paddingRight: 'calc(var(--pill-h) * 0.3)',
+                    gap: 'calc(var(--pill-h) * 0.26)',
+                    color: '#1f2a37',
+                    textAlign: 'left',
+                  }}
+                >
+                  <span
+                    className="shrink-0 rounded-full flex items-center justify-center"
+                    style={{
+                      width: 'calc(var(--pill-h) * 0.68)',
+                      height: 'calc(var(--pill-h) * 0.68)',
+                      backgroundColor: '#d96a78',
+                      padding: 'calc(var(--pill-h) * 0.15)',
+                    }}
+                    aria-hidden="true"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-full h-full"
+                    >
+                      <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />
+                      <path d="M14 8l4 4-4 4M18 12H9" />
+                    </svg>
+                  </span>
+
+                  <span
+                    className="flex-1 min-w-0 truncate"
+                    style={{
+                      fontFamily: "'Quicksand', 'Nunito', ui-rounded, system-ui, sans-serif",
+                      fontWeight: 500,
+                      fontSize: 'max(15px, calc(var(--pill-h) * 0.3))',
+                      lineHeight: 1.1,
+                    }}
+                  >
+                    Sair da conta
+                  </span>
+
+                  <span
+                    className="shrink-0"
+                    style={{
+                      width: 'calc(var(--pill-h) * 0.26)',
+                      height: 'calc(var(--pill-h) * 0.26)',
+                      color: '#d96a78',
+                    }}
+                    aria-hidden="true"
+                  >
+                    <ArrowIcon />
+                  </span>
+                </button>
+              </li>
+            )}
 
           </ul>
         </div>

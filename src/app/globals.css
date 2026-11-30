@@ -2507,7 +2507,7 @@ html[data-site-theme="pascoa"] .site-footer { background-image: linear-gradient(
   .divertin-settings-header {
     /* A terceira coluna fica livre para o hambúrguer fixo da NavBar. */
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 3.5rem;
-    grid-template-areas: "brand brand brand" "back logout menu-space";
+    grid-template-areas: "brand brand brand" "back . menu-space";
     grid-template-rows: 3.25rem auto;
     min-height: 0;
     gap: .5rem;
@@ -2516,7 +2516,7 @@ html[data-site-theme="pascoa"] .site-footer { background-image: linear-gradient(
 
   .divertin-settings-back { grid-area: back; }
   .divertin-settings-brand-link { grid-area: brand; }
-  .divertin-settings-logout { grid-area: logout; }
+  .divertin-settings-logout { display: none; }
 
   .divertin-settings-brand-link {
     justify-self: center;
