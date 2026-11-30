@@ -2505,8 +2505,9 @@ html[data-site-theme="pascoa"] .site-footer { background-image: linear-gradient(
 /* Cabeçalho das configurações: reserva espaço para o hambúrguer em todo o breakpoint mobile/tablet. */
 @media (max-width: 1300px) {
   .divertin-settings-header {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "brand brand" "back logout";
+    /* A terceira coluna fica livre para o hambúrguer fixo da NavBar. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 3.5rem;
+    grid-template-areas: "brand brand brand" "back logout menu-space";
     grid-template-rows: 3.25rem auto;
     min-height: 0;
     gap: .5rem;
